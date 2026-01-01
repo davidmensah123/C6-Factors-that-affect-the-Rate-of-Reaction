@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rates of Reaction - Full Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .particle-container { position: relative; overflow: hidden; height: 100px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
+        .particle { position: absolute; border-radius: 50%; width: 8px; height: 8px; }
+        .chart-wrapper { position: relative; height: 220px; width: 100%; }
+        .factor-card { transition: transform 0.2s ease; }
+        .factor-card:hover { transform: translateY(-4px); }
+        section { padding-top: 2rem; }
+
+        /* Mg Simulation Bubbles */
+        @keyframes bubble-rise {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-40px) scale(1.2); opacity: 0; }
+        }
+        .bubble {
+            animation: bubble-rise 1s infinite ease-out;
+        }
+        #mg-plunger { transition: transform 0.3s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <header class="sticky top-0 z-50 glass border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <i data-lucide="flask-conical" class="text-indigo-600"></i>
+                <h1 class="text-xl font-bold tracking-tight">Rates of Reaction</h1>
+            </div>
+            <nav class="flex gap-2">
+                <a href="#theory" class="px-4 py-2 rounded-full text-sm font-medium hover:bg-indigo-600 hover:text-white transition-colors">Theory & Factors</a>
+                <a href="#experiments" class="px-4 py-2 rounded-full text-sm font-medium hover:bg-indigo-600 hover:text-white transition-colors">Experiments</a>
+                <a href="#check" class="px-4 py-2 rounded-full text-sm font-bold bg-indigo-600 text-white shadow-md">Progress Check</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-16">
+        
+        <!-- SECTION: THEORY & FACTORS -->
+        <section id="theory" class="space-y-8">
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                <h2 class="text-3xl font-bold mb-4">Collision Theory</h2>
+                <p class="text-slate-600 mb-6">For a chemical reaction to occur, particles must collide. However, they must collide with <b>sufficient energy</b> and at the <b>correct orientation</b>. We call this a "successful collision."</p>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="p-5 bg-indigo-50 border border-indigo-100 rounded-xl">
+                        <h3 class="font-bold text-indigo-900 flex items-center gap-2"><i data-lucide="timer" class="w-4 h-4"></i> Frequency</h3>
+                        <p class="text-sm text-indigo-700">The number of collisions between particles per second.</p>
+                    </div>
+                    <div class="p-5 bg-emerald-50 border border-emerald-100 rounded-xl">
+                        <h3 class="font-bold text-emerald-900 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Energy</h3>
+                        <p class="text-sm text-emerald-700">The kinetic energy particles possess during impact.</p>
+                    </div>
+                    <div class="p-5 bg-amber-50 border border-amber-100 rounded-xl">
+                        <h3 class="font-bold text-amber-900 flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4"></i> Activation Energy</h3>
+                        <p class="text-sm text-amber-700">The minimum energy (Ea) needed to break bonds and start a reaction.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- 1. CONCENTRATION -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 factor-card">
+                    <h3 class="text-xl font-bold flex items-center gap-2 mb-4"><i data-lucide="layers" class="text-blue-500"></i> Concentration / Pressure</h3>
+                    <p class="text-sm text-slate-600 mb-4">Higher concentration means more particles in the same volume. This increases <b>collision frequency</b>.</p>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div id="conc-low" class="particle-container"></div>
+                        <div id="conc-high" class="particle-container"></div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="chartConc"></canvas>
+                    </div>
+                </div>
+
+                <!-- 2. SURFACE AREA -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 factor-card">
+                    <h3 class="text-xl font-bold flex items-center gap-2 mb-4"><i data-lucide="box" class="text-emerald-500"></i> Surface Area</h3>
+                    <p class="text-sm text-slate-600 mb-4">Breaking solids into powder exposes more surface area, increasing <b>collision frequency</b>.</p>
+                    <div class="flex gap-4 items-center mb-4 h-[100px] justify-center bg-slate-50 rounded-lg border border-slate-100">
+                        <div class="w-10 h-10 bg-emerald-500 rounded-sm" title="Lump"></div>
+                        <i data-lucide="arrow-right" class="text-slate-400"></i>
+                        <div class="grid grid-cols-4 gap-1">
+                            <div class="w-2 h-2 bg-emerald-500"></div><div class="w-2 h-2 bg-emerald-500"></div><div class="w-2 h-2 bg-emerald-500"></div><div class="w-2 h-2 bg-emerald-500"></div>
+                            <div class="w-2 h-2 bg-emerald-500"></div><div class="w-2 h-2 bg-emerald-500"></div><div class="w-2 h-2 bg-emerald-500"></div><div class="w-2 h-2 bg-emerald-500"></div>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="chartSA"></canvas>
+                    </div>
+                </div>
+
+                <!-- 3. TEMPERATURE -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 factor-card">
+                    <h3 class="text-xl font-bold flex items-center gap-2 mb-4"><i data-lucide="thermometer-sun" class="text-red-500"></i> Temperature</h3>
+                    <p class="text-sm text-slate-600 mb-4">Particles move faster (Kinetic Energy). This increases <b>collision frequency</b> AND <b>collision energy</b>.</p>
+                    <div id="temp-sim" class="particle-container mb-4"></div>
+                    <div class="chart-wrapper">
+                        <canvas id="chartTemp"></canvas>
+                    </div>
+                </div>
+
+                <!-- 4. CATALYST -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 factor-card">
+                    <h3 class="text-xl font-bold flex items-center gap-2 mb-4"><i data-lucide="zap" class="text-amber-500"></i> Catalyst</h3>
+                    <p class="text-sm text-slate-600 mb-4">Catalysts provide an alternative pathway with a <b>lower Activation Energy (Ea)</b>.</p>
+                    <div class="mb-4 h-[100px] bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-center p-2">
+                        <svg viewBox="0 0 200 100" class="w-full h-full max-w-[180px]">
+                            <path d="M 10 90 Q 100 -20 190 90" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4" />
+                            <path d="M 10 90 Q 100 30 190 90" fill="none" stroke="#f59e0b" stroke-width="3" />
+                            <text x="50" y="25" class="text-[9px] fill-slate-400">Uncatalyzed</text>
+                            <text x="60" y="60" class="text-[9px] fill-amber-600 font-bold">Catalyzed (Lower Ea)</text>
+                        </svg>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="chartCat"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: MAJOR EXPERIMENTS -->
+        <section id="experiments" class="space-y-12">
+            <h2 class="text-3xl font-bold">Scientific Investigations</h2>
+            
+            <!-- Magnesium + HCl Experiment -->
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start gap-4 mb-8">
+                    <div>
+                        <h3 class="text-2xl font-bold">1. Magnesium + HCl (Concentration)</h3>
+                        <p class="text-slate-500 text-sm">Investigating the effect of HCl concentration on the rate of H₂ gas production.</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="text-center">
+                            <span class="block text-[10px] font-bold text-slate-400 uppercase">Independent</span>
+                            <span class="text-sm font-semibold">Concentration</span>
+                        </div>
+                        <div class="text-center">
+                            <span class="block text-[10px] font-bold text-slate-400 uppercase">Dependent</span>
+                            <span class="text-sm font-semibold">Gas Volume</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8 mb-12">
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col items-center">
+                        <h4 class="text-sm font-bold text-slate-400 uppercase mb-6 w-full text-center">Laboratory Simulation</h4>
+                        <div class="relative w-full h-48 flex items-center justify-center gap-4">
+                            <!-- Conical Flask -->
+                            <div class="relative w-32 h-40">
+                                <svg viewBox="0 0 100 120" class="w-full h-full drop-shadow-sm">
+                                    <path d="M35 10 L65 10 L65 30 L90 110 Q92 115 85 115 L15 115 Q8 115 10 110 L35 30 Z" fill="white" stroke="#334155" stroke-width="2"/>
+                                    <path d="M15 110 L85 110 L70 70 L30 70 Z" fill="#dbeafe" id="flask-liquid" />
+                                    <rect x="40" y="100" width="20" height="5" fill="#94a3b8" id="mg-strip" />
+                                    <g id="bubble-container"></g>
+                                </svg>
+                                <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-white px-2 py-1 rounded border text-[10px] font-bold whitespace-nowrap text-indigo-600">HCl + Mg ribbon</div>
+                            </div>
+                            <!-- Gas Syringe -->
+                            <div class="relative w-48 h-12 bg-white border-2 border-slate-400 rounded-lg flex items-center shadow-inner overflow-hidden">
+                                <div id="mg-plunger" class="absolute left-0 top-0 bottom-0 w-4 bg-slate-500 border-r-4 border-slate-700 z-10" style="transform: translateX(0px);"></div>
+                                <div id="mg-gas" class="absolute left-0 top-0 bottom-0 bg-indigo-100 opacity-50 transition-all duration-300" style="width: 0%;"></div>
+                                <div class="absolute inset-0 flex justify-between px-2 items-center text-[8px] font-bold text-slate-300 pointer-events-none">
+                                    <span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 w-full mt-8">
+                            <div class="bg-white p-3 rounded-xl border text-center shadow-sm">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase">Time</span>
+                                <div id="sim-time" class="text-xl font-bold">0s</div>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border text-center shadow-sm">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase">Volume</span>
+                                <div id="sim-vol" class="text-xl font-bold text-indigo-600">0cm³</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 w-full mt-4">
+                            <select id="mg-conc-select" class="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm font-medium outline-none">
+                                <option value="high">1.0M HCl (High Conc)</option>
+                                <option value="low">0.5M HCl (Low Conc)</option>
+                            </select>
+                            <button onclick="startMgSimulation()" id="mg-start-btn" class="bg-indigo-600 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 flex items-center gap-2 transition-all">
+                                <i data-lucide="play" class="w-4 h-4"></i> START
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-4 bg-slate-50 rounded-xl text-xs space-y-2 leading-relaxed">
+                            <p class="font-bold">Method Summary:</p>
+                            <ol class="list-decimal ml-4 space-y-1">
+                                <li>Measure 50cm³ HCl and pour into flask.</li>
+                                <li>Prepare 5g of Magnesium ribbon.</li>
+                                <li>Add Mg to acid and attach the gas syringe stopper.</li>
+                                <li>Start the stop clock immediately.</li>
+                                <li>Record the volume of gas produced every 10 seconds.</li>
+                            </ol>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-[10px] text-left border-collapse bg-white">
+                                <thead class="bg-slate-50 border-b">
+                                    <tr><th class="p-2">Time (s)</th><th class="p-2 text-red-600">1.0M (cm³)</th><th class="p-2 text-blue-600">0.5M (cm³)</th></tr>
+                                </thead>
+                                <tbody id="mg-table-body" class="divide-y"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                    <h4 class="text-center font-bold text-slate-400 uppercase text-[10px] mb-4">Gas Volume Over Time</h4>
+                    <div class="chart-wrapper h-[350px]">
+                        <canvas id="mgExpChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sodium Thiosulphate Experiment -->
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+                <div class="mb-6">
+                    <h3 class="text-2xl font-bold mb-2">2. Disappearing Cross (Temperature)</h3>
+                    <p class="text-sm font-mono bg-slate-100 inline-block px-3 py-1 rounded text-slate-700">Na₂S₂O₃(aq) + 2HCl(aq) → 2NaCl(aq) + H₂O(l) + SO₂(g) + S(s)</p>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-xl space-y-3">
+                            <h4 class="font-bold text-indigo-900 text-sm">Step-by-Step Method:</h4>
+                            <ol class="text-xs text-indigo-800 list-decimal ml-5 space-y-1">
+                                <li>Measure 40cm³ Sodium Thiosulphate into a conical flask.</li>
+                                <li>Place the conical flask on a paper marked with a black cross.</li>
+                                <li>Add 10cm³ dilute HCl and start the stop clock.</li>
+                                <li>Look down and record time until cross is obscured by yellow sulfur.</li>
+                                <li>Repeat at 30°C, 40°C, 50°C and 60°C.</li>
+                            </ol>
+                        </div>
+                        <table class="w-full text-xs text-left border-collapse bg-white">
+                            <thead class="bg-slate-50 border-b">
+                                <tr><th class="p-2">Temp (°C)</th><th class="p-2 font-bold text-indigo-600">Time Taken (s)</th></tr>
+                            </thead>
+                            <tbody id="thiosulphate-table-body" class="divide-y"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="relative w-32 h-32 bg-white border border-slate-300 rounded-full flex items-center justify-center overflow-hidden mb-4 shadow-inner">
+                            <div id="cross" class="text-4xl font-light text-slate-800 transition-opacity duration-[2000ms]">✕</div>
+                            <div id="liquid-cloud" class="absolute inset-0 bg-yellow-200 opacity-0 transition-opacity duration-[2000ms]"></div>
+                        </div>
+                        <button onclick="simulateCross()" class="px-6 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700 transition-colors shadow-lg font-bold">Simulate Reaction</button>
+                        
+                        <div class="chart-wrapper h-[240px] mt-6 w-full">
+                            <canvas id="tempExpChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROGRESS CHECK SECTION -->
+        <section id="check" class="bg-indigo-900 rounded-3xl p-8 md:p-12 text-white shadow-xl space-y-8">
+            <div class="border-b border-indigo-700 pb-4">
+                <h2 class="text-3xl font-bold">Progress Check</h2>
+                <p class="text-indigo-300 mt-2">Test your understanding. Answers are marked automatically based on key scientific terms.</p>
+            </div>
+
+            <div class="grid gap-8">
+                <!-- Q1 -->
+                <div class="space-y-3">
+                    <label class="block font-semibold">1. What is activation energy?</label>
+                    <textarea id="ans-1" class="w-full bg-indigo-800 border border-indigo-700 rounded-xl p-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-400 placeholder-indigo-400" placeholder="Type your answer here..."></textarea>
+                    <div id="feedback-1" class="hidden text-sm font-medium p-3 rounded-lg transition-all"></div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="space-y-3">
+                    <label class="block font-semibold">2. State the factors that affect the rate of reaction:</label>
+                    <input type="text" id="ans-2" class="w-full bg-indigo-800 border border-indigo-700 rounded-xl p-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-400" placeholder="e.g., Factor 1, Factor 2...">
+                    <div id="feedback-2" class="hidden text-sm font-medium p-3 rounded-lg transition-all"></div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="space-y-3">
+                    <label class="block font-semibold">3. Explain how temperature affects the rate of a reaction?</label>
+                    <textarea id="ans-3" class="w-full bg-indigo-800 border border-indigo-700 rounded-xl p-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-400 min-h-[100px]" placeholder="Explain in terms of kinetic energy and collisions..."></textarea>
+                    <div id="feedback-3" class="hidden text-sm font-medium p-3 rounded-lg transition-all"></div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="space-y-3">
+                    <label class="block font-semibold">4. Explain how a catalyst affects the rate:</label>
+                    <textarea id="ans-4" class="w-full bg-indigo-800 border border-indigo-700 rounded-xl p-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-400 min-h-[100px]" placeholder="Explain using energy pathways..."></textarea>
+                    <div id="feedback-4" class="hidden text-sm font-medium p-3 rounded-lg transition-all"></div>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="markTask()" class="bg-indigo-500 hover:bg-indigo-400 text-white px-10 py-4 rounded-2xl font-bold text-lg shadow-lg flex items-center gap-3 transition-all">
+                        <i data-lucide="check-circle-2"></i> Mark My Task
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Init Lab Data
+        const mgSimData = {
+            'high': [0, 20, 32, 37, 40, 43, 45, 47, 49, 50, 50, 50, 50],
+            'low': [0, 10, 16, 24, 28, 32, 36, 39, 43, 45, 47, 50, 50]
+        };
+        const mgFullData = [[0, 0, 0], [10, 20, 10], [20, 32, 16], [30, 37, 24], [40, 40, 28], [50, 43, 32], [60, 45, 36], [70, 47, 39], [80, 49, 43], [90, 50, 45], [100, 50, 47], [110, 50, 50], [120, 50, 50]];
+
+        // Particle Engines
+        function initSims() {
+            const animate = (containerId, count, speed) => {
+                const container = document.getElementById(containerId);
+                if(!container) return;
+                container.innerHTML = '';
+                for(let i=0; i<count; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'particle bg-indigo-400 opacity-60';
+                    p.style.left = Math.random() * 95 + '%';
+                    p.style.top = Math.random() * 90 + '%';
+                    container.appendChild(p);
+                    let x = parseFloat(p.style.left), y = parseFloat(p.style.top);
+                    let dx = (Math.random() - 0.5) * speed, dy = (Math.random() - 0.5) * speed;
+                    const move = () => {
+                        x += dx; y += dy;
+                        if(x < 0 || x > 95) dx *= -1;
+                        if(y < 0 || y > 90) dy *= -1;
+                        p.style.left = x + '%'; p.style.top = y + '%';
+                        requestAnimationFrame(move);
+                    };
+                    move();
+                }
+            };
+            animate('conc-low', 8, 0.4);
+            animate('conc-high', 35, 0.4);
+            animate('temp-sim', 15, 2.5);
+        }
+
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } },
+            scales: { 
+                y: { display: true, title: { display: true, text: 'Rate Indicator', font: { size: 9 } }, ticks: { display: false } },
+                x: { display: true, title: { display: true, text: 'Time', font: { size: 9 } }, ticks: { display: false } }
+            }
+        };
+
+        let mgChart;
+        function initAllCharts() {
+            const createChart = (id, label1, data1, label2, data2, color1, color2) => {
+                const ctx = document.getElementById(id).getContext('2d');
+                return new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [0, 1, 2, 3, 4, 5, 6, 7],
+                        datasets: [
+                            { label: label1, data: data1, borderColor: color1, tension: 0.3, pointRadius: 0 },
+                            { label: label2, data: data2, borderColor: color2, tension: 0.3, pointRadius: 0 }
+                        ]
+                    },
+                    options: commonOptions
+                });
+            };
+
+            createChart('chartConc', 'High', [0, 40, 65, 80, 90, 95, 100, 100], 'Low', [0, 15, 30, 45, 60, 75, 90, 100], '#ef4444', '#3b82f6');
+            createChart('chartSA', 'Powder', [0, 50, 80, 95, 100, 100, 100, 100], 'Lump', [0, 10, 25, 40, 55, 70, 85, 100], '#10b981', '#94a3b8');
+            createChart('chartTemp', 'Hot', [0, 60, 90, 100, 100, 100, 100, 100], 'Cold', [0, 20, 40, 60, 75, 85, 95, 100], '#f43f5e', '#6366f1');
+            createChart('chartCat', 'Cat', [0, 45, 75, 95, 100, 100, 100, 100], 'None', [0, 15, 35, 55, 75, 90, 100, 100], '#f59e0b', '#475569');
+
+            mgChart = new Chart(document.getElementById('mgExpChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120],
+                    datasets: [
+                        { label: '1.0M (High)', data: [], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.05)', fill: true, tension: 0.3 },
+                        { label: '0.5M (Low)', data: [], borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.05)', fill: true, tension: 0.3 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: 'Gas Vol (cm³)' }, min: 0, max: 60 }, x: { title: { display: true, text: 'Time (s)' } } } }
+            });
+
+            new Chart(document.getElementById('tempExpChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: [20, 30, 40, 50, 60],
+                    datasets: [{ label: 'Time taken (s)', data: [110, 70, 40, 20, 15], borderColor: '#6366f1', fill: true, backgroundColor: 'rgba(99, 102, 241, 0.05)', tension: 0.4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: 'Time (s)' } }, x: { title: { display: true, text: 'Temperature (°C)' } } } }
+            });
+        }
+
+        // Lab Simulation
+        let mgSimInterval;
+        let isMgSimRunning = false;
+        function startMgSimulation() {
+            if(isMgSimRunning) return;
+            isMgSimRunning = true;
+            const mode = document.getElementById('mg-conc-select').value;
+            const targetData = mgSimData[mode];
+            const datasetIndex = mode === 'high' ? 0 : 1;
+            const plunger = document.getElementById('mg-plunger');
+            const gasOverlay = document.getElementById('mg-gas');
+            const bubbleContainer = document.getElementById('bubble-container');
+            const startBtn = document.getElementById('mg-start-btn');
+            
+            startBtn.disabled = true;
+            let timeIdx = 0;
+            mgChart.data.datasets[datasetIndex].data = [];
+            mgChart.update();
+
+            mgSimInterval = setInterval(() => {
+                if(timeIdx >= targetData.length) {
+                    clearInterval(mgSimInterval);
+                    isMgSimRunning = false;
+                    startBtn.disabled = false;
+                    return;
+                }
+                const currentVol = targetData[timeIdx];
+                const currentTime = timeIdx * 10;
+                document.getElementById('sim-time').innerText = currentTime + 's';
+                document.getElementById('sim-vol').innerText = currentVol.toFixed(1);
+                const translateX = (currentVol / 50) * 176;
+                plunger.style.transform = `translateX(${translateX}px)`;
+                gasOverlay.style.width = `${(currentVol/50)*100}%`;
+                mgChart.data.datasets[datasetIndex].data.push(currentVol);
+                mgChart.update('none');
+
+                if(currentVol < 50) {
+                    for(let i=0; i<(mode === 'high' ? 8 : 2); i++) {
+                        const b = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        b.setAttribute("cx", 35 + Math.random() * 30); b.setAttribute("cy", 105);
+                        b.setAttribute("r", 1.5); b.setAttribute("fill", "white");
+                        b.setAttribute("class", "bubble"); bubbleContainer.appendChild(b);
+                        setTimeout(() => b.remove(), 1000);
+                    }
+                }
+                timeIdx++;
+            }, 600);
+        }
+
+        function simulateCross() {
+            const cross = document.getElementById('cross');
+            const cloud = document.getElementById('liquid-cloud');
+            cross.style.opacity = '1'; cloud.style.opacity = '0';
+            setTimeout(() => { cross.style.opacity = '0'; cloud.style.opacity = '0.9'; }, 100);
+        }
+
+        // Marking Logic for Task
+        function markTask() {
+            const rubrics = [
+                {
+                    keywords: ['minimum', 'energy', 'reaction', 'take place'],
+                    model: "Activation energy is the minimum amount of energy needed for a reaction to take place."
+                },
+                {
+                    keywords: ['temperature', 'concentration', 'surface area', 'catalyst', 'pressure'],
+                    model: "The factors are: Temperature, Concentration (or pressure), Surface Area, and Catalysts."
+                },
+                {
+                    keywords: ['kinetic', 'energy', 'faster', 'collisions', 'frequent', 'more energy'],
+                    model: "Increased temperature increases kinetic energy, making particles move faster and collide more frequently and with more energy."
+                },
+                {
+                    keywords: ['alternative', 'pathway', 'lower', 'activation energy'],
+                    model: "A catalyst provides an alternative reaction pathway with a lower activation energy."
+                }
+            ];
+
+            for(let i = 1; i <= 4; i++) {
+                const input = document.getElementById(`ans-${i}`).value.toLowerCase();
+                const feedback = document.getElementById(`feedback-${i}`);
+                const rubric = rubrics[i-1];
+                
+                const matches = rubric.keywords.filter(kw => input.includes(kw));
+                const score = matches.length / rubric.keywords.length;
+
+                feedback.classList.remove('hidden', 'bg-emerald-500/20', 'text-emerald-200', 'bg-amber-500/20', 'text-amber-200');
+                
+                if (input.length < 5) {
+                    feedback.innerText = "Please provide an explanation.";
+                    feedback.classList.add('bg-amber-500/20', 'text-amber-200', 'block');
+                } else if (score >= 0.5) {
+                    feedback.innerHTML = `<div class="flex flex-col gap-1">
+                        <span class="font-bold flex items-center gap-1 text-emerald-400"><i data-lucide="check-circle" class="w-4 h-4"></i> Correct! Well expressed.</span>
+                        <p class="text-[11px] opacity-70 italic">Model Answer: ${rubric.model}</p>
+                    </div>`;
+                    feedback.classList.add('bg-emerald-500/20', 'block');
+                } else {
+                    feedback.innerHTML = `<div class="flex flex-col gap-1">
+                        <span class="font-bold flex items-center gap-1 text-amber-400"><i data-lucide="help-circle" class="w-4 h-4"></i> Almost there. Check your key terms.</span>
+                        <p class="text-[11px] opacity-70 italic">Correct term: ${rubric.model}</p>
+                    </div>`;
+                    feedback.classList.add('bg-amber-500/20', 'block');
+                }
+            }
+            if(window.lucide) lucide.createIcons();
+        }
+
+        window.onload = () => {
+            if(window.lucide) window.lucide.createIcons();
+            initSims();
+            initAllCharts();
+            const mgTbody = document.getElementById('mg-table-body');
+            mgFullData.forEach(r => mgTbody.innerHTML += `<tr><td class="p-2 border">${r[0]}</td><td class="p-2 border text-red-600 font-bold">${r[1]}</td><td class="p-2 border text-blue-600 font-bold">${r[2]}</td></tr>`);
+            const thioData = [{ t: 20, s: 110 }, { t: 30, s: 70 }, { t: 40, s: 40 }, { t: 50, s: 20 }, { t: 60, s: 15 }];
+            const thioTbody = document.getElementById('thiosulphate-table-body');
+            thioData.forEach(r => thioTbody.innerHTML += `<tr><td class="p-2 border">${r.t}°C</td><td class="p-2 border font-bold text-indigo-600">${r.s}s</td></tr>`);
+        };
+    </script>
+</body>
+</html>
